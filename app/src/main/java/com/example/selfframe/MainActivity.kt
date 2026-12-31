@@ -27,6 +27,8 @@ import android.widget.LinearLayout
 import android.widget.TextView
 import android.widget.Toast
 import androidx.activity.ComponentActivity
+import androidx.activity.SystemBarStyle
+import androidx.activity.enableEdgeToEdge
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.camera.core.CameraSelector
 import androidx.camera.core.ImageProxy
@@ -38,6 +40,8 @@ import androidx.camera.view.LifecycleCameraController
 import androidx.camera.view.PreviewView
 import androidx.camera.view.video.AudioConfig
 import androidx.core.content.ContextCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import com.google.mlkit.vision.common.InputImage
 import com.google.mlkit.vision.face.Face
 import com.google.mlkit.vision.face.FaceDetection
@@ -93,8 +97,12 @@ class MainActivity : ComponentActivity(), SensorEventListener {
         checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED
     }
 
-    override fun onCreate(state: Bundle?) {
-        super.onCreate(state)
+    override fun onCreate(savedInstanceState: Bundle?) {
+        super.onCreate(savedInstanceState)
+        enableEdgeToEdge(
+            statusBarStyle = SystemBarStyle.dark(Color.TRANSPARENT),
+            navigationBarStyle = SystemBarStyle.dark(Color.TRANSPARENT)
+        )
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         volumeControlStream = android.media.AudioManager.STREAM_MUSIC
 
@@ -140,6 +148,21 @@ class MainActivity : ComponentActivity(), SensorEventListener {
             goodSince = 0
         }
         root.addView(bar, FrameLayout.LayoutParams(-1, -2, Gravity.BOTTOM))
+
+        ViewCompat.setOnApplyWindowInsetsListener(status) { v, windowInsets ->
+            val insets = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            v.setPadding(20 + insets.left, 24 + insets.top, 20 + insets.right, 30)
+            windowInsets
+        }
+        ViewCompat.setOnApplyWindowInsetsListener(bar) { v, windowInsets ->
+            val insets = windowInsets.getInsets(
+                WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout()
+            )
+            v.setPadding(10 + insets.left, 10, 10 + insets.right, 16 + insets.bottom)
+            windowInsets
+        }
 
         root.foreground = border
         setContentView(root)
